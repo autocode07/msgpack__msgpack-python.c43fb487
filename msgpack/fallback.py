@@ -725,8 +725,6 @@ class Packer(object):
         ret = self._buffer.getvalue()
         if self._autoreset:
             self._buffer = StringIO()
-        elif USING_STRINGBUILDER:
-            self._buffer = StringIO(ret)
         return ret
 
     def pack_map_pairs(self, pairs):
