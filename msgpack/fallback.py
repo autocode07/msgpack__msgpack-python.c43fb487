@@ -814,6 +814,7 @@ class Packer(object):
             self._pack(v, nest_limit - 1)
 
     def bytes(self):
+        """TODO: Implement this function"""
         return self._buffer.getvalue()
 
     def reset(self):
