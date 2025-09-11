@@ -16,6 +16,7 @@ else:
     int_types = (int, long)
     Unicode = unicode
     def dict_iteritems(d):
+        """TODO: Implement this function"""
         return d.iteritems()
 
 
@@ -38,7 +39,8 @@ if hasattr(sys, 'pypy_version_info'):
         def write(self, s):
             self.builder.append(s)
         def getvalue(self):
-            return self.builder.build()
+            """TODO: Implement this function"""
+            pass
 else:
     USING_STRINGBUILDER = False
     from io import BytesIO as StringIO
