@@ -721,6 +721,7 @@ class Packer(object):
             raise TypeError("Cannot serialize %r" % obj)
 
     def pack(self, obj):
+        """TODO: Implement this function"""
         self._pack(obj)
         ret = self._buffer.getvalue()
         if self._autoreset:
