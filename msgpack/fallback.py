@@ -278,9 +278,6 @@ class Unpacker(object):
     def __iter__(self):
         return self
 
-    def read_bytes(self, n):
-        return self._fb_read(n)
-
     def _fb_rollback(self):
         self._fb_buf_i = 0
         self._fb_buf_o = 0
@@ -558,11 +555,6 @@ class Unpacker(object):
 
     def unpack(self, write_bytes=None):
         ret = self._fb_unpack(EX_CONSTRUCT, write_bytes)
-        self._fb_consume()
-        return ret
-
-    def read_array_header(self, write_bytes=None):
-        ret = self._fb_unpack(EX_READ_ARRAY_HEADER, write_bytes)
         self._fb_consume()
         return ret
 
