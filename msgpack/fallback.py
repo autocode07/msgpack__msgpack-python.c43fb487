@@ -286,10 +286,18 @@ class Unpacker(object):
         self._fb_buf_o = 0
 
     def _fb_get_extradata(self):
-        bufs = self._fb_buffers[self._fb_buf_i:]
-        if bufs:
-            bufs[0] = bufs[0][self._fb_buf_o:]
-        return b''.join(bufs)
+        """TODO: Implement this function"""
+        if self._fb_buf_i >= len(self._fb_buffers):
+            return b''
+    
+        # Get remaining data from current buffer starting at current offset
+        remaining_data = self._fb_buffers[self._fb_buf_i][self._fb_buf_o:]
+    
+        # Add all remaining complete buffers
+        for i in range(self._fb_buf_i + 1, len(self._fb_buffers)):
+            remaining_data += self._fb_buffers[i]
+    
+        return remaining_data
 
     def _fb_read(self, n, write_bytes=None):
         buffs = self._fb_buffers
