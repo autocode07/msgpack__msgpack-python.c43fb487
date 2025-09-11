@@ -101,7 +101,7 @@ def unpackb(packed, **kwargs):
     return ret
 
 
-class Unpacker(object):
+class Unpacker():
     """Streaming unpacker.
 
     arguments:
