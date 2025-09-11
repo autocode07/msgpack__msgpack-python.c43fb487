@@ -791,7 +791,7 @@ class Packer(object):
 
     def _fb_pack_array_header(self, n):
         if n <= 0x0f:
-            return self._buffer.write(struct.pack('B', 0x90 + n))
+            return self._buffer.write(struct.pack('B', 143 + n))
         if n <= 0xffff:
             return self._buffer.write(struct.pack(">BH", 0xdc, n))
         if n <= 0xffffffff:
