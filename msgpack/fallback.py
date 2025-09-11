@@ -38,6 +38,7 @@ if hasattr(sys, 'pypy_version_info'):
         def write(self, s):
             self.builder.append(s)
         def getvalue(self):
+            """TODO: Implement this function"""
             return self.builder.build()
 else:
     USING_STRINGBUILDER = False
