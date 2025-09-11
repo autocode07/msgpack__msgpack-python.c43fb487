@@ -181,12 +181,12 @@ class Unpacker(object):
                  max_map_len=2147483647,
                  max_ext_len=2147483647):
         if file_like is None:
-            self._fb_feeding = True
-        else:
             if not callable(file_like.read):
                 raise TypeError("`file_like.read` must be callable")
             self.file_like = file_like
             self._fb_feeding = False
+        else:
+            self._fb_feeding = True
         self._fb_buffers = []
         self._fb_buf_o = 0
         self._fb_buf_i = 0
