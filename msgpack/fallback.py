@@ -486,61 +486,73 @@ class Unpacker(object):
 
     def _fb_unpack(self, execute=EX_CONSTRUCT, write_bytes=None):
         typ, n, obj = self._read_header(execute, write_bytes)
-
+    
         if execute == EX_READ_ARRAY_HEADER:
             if typ != TYPE_ARRAY:
                 raise UnpackValueError("Expected array")
             return n
-        if execute == EX_READ_MAP_HEADER:
+        elif execute == EX_READ_MAP_HEADER:
             if typ != TYPE_MAP:
                 raise UnpackValueError("Expected map")
             return n
-        # TODO should we eliminate the recursion?
+    
         if typ == TYPE_ARRAY:
             if execute == EX_SKIP:
-                for i in xrange(n):
-                    # TODO check whether we need to call `list_hook`
+                for i in range(n):
                     self._fb_unpack(EX_SKIP, write_bytes)
                 return
             ret = newlist_hint(n)
-            for i in xrange(n):
+            for i in range(n):
                 ret.append(self._fb_unpack(EX_CONSTRUCT, write_bytes))
             if self._list_hook is not None:
                 ret = self._list_hook(ret)
-            # TODO is the interaction between `list_hook` and `use_list` ok?
-            return ret if self._use_list else tuple(ret)
-        if typ == TYPE_MAP:
+            elif not self._use_list:
+                ret = tuple(ret)
+            return ret
+        elif typ == TYPE_MAP:
             if execute == EX_SKIP:
-                for i in xrange(n):
-                    # TODO check whether we need to call hooks
+                for i in range(n):
+                    # Skip key
                     self._fb_unpack(EX_SKIP, write_bytes)
+                    # Skip value  
                     self._fb_unpack(EX_SKIP, write_bytes)
                 return
+        
             if self._object_pairs_hook is not None:
-                ret = self._object_pairs_hook(
-                    (self._fb_unpack(EX_CONSTRUCT, write_bytes),
-                     self._fb_unpack(EX_CONSTRUCT, write_bytes))
-                    for _ in xrange(n))
-            else:
-                ret = {}
-                for _ in xrange(n):
+                pairs = []
+                for i in range(n):
                     key = self._fb_unpack(EX_CONSTRUCT, write_bytes)
-                    ret[key] = self._fb_unpack(EX_CONSTRUCT, write_bytes)
-                if self._object_hook is not None:
-                    ret = self._object_hook(ret)
+                    value = self._fb_unpack(EX_CONSTRUCT, write_bytes)
+                    pairs.append((key, value))
+                return self._object_pairs_hook(pairs)
+        
+            ret = {}
+            for i in range(n):
+                key = self._fb_unpack(EX_CONSTRUCT, write_bytes)
+                value = self._fb_unpack(EX_CONSTRUCT, write_bytes)
+                ret[key] = value
+            
+            if self._object_hook is not None:
+                ret = self._object_hook(ret)
             return ret
-        if execute == EX_SKIP:
-            return
-        if typ == TYPE_RAW:
+        elif typ == TYPE_RAW:
+            if execute == EX_SKIP:
+                return
             if self._encoding is not None:
                 obj = obj.decode(self._encoding, self._unicode_errors)
             return obj
-        if typ == TYPE_EXT:
-            return self._ext_hook(n, obj)
-        if typ == TYPE_BIN:
+        elif typ == TYPE_BIN:
+            if execute == EX_SKIP:
+                return
             return obj
-        assert typ == TYPE_IMMEDIATE
-        return obj
+        elif typ == TYPE_EXT:
+            if execute == EX_SKIP:
+                return
+            return self._ext_hook(n, obj)
+        else:
+            if execute == EX_SKIP:
+                return
+            return obj
 
     def next(self):
         try:
