@@ -36,6 +36,7 @@ if hasattr(sys, 'pypy_version_info'):
             else:
                 self.builder = StringBuilder()
         def write(self, s):
+            """TODO: Implement this function"""
             self.builder.append(s)
         def getvalue(self):
             return self.builder.build()
