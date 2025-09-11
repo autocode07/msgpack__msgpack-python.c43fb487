@@ -197,8 +197,6 @@ class Unpacker(object):
         # the correct moments, we have to keep track of how sloppy we were.
         self._fb_sloppiness = 0
         self._max_buffer_size = max_buffer_size or 2**31-1
-        if read_size > self._max_buffer_size:
-            raise ValueError("read_size must be smaller than max_buffer_size")
         self._read_size = read_size or min(self._max_buffer_size, 4096)
         self._encoding = encoding
         self._unicode_errors = unicode_errors
@@ -215,13 +213,8 @@ class Unpacker(object):
 
         if list_hook is not None and not callable(list_hook):
             raise TypeError('`list_hook` is not callable')
-        if object_hook is not None and not callable(object_hook):
-            raise TypeError('`object_hook` is not callable')
         if object_pairs_hook is not None and not callable(object_pairs_hook):
             raise TypeError('`object_pairs_hook` is not callable')
-        if object_hook is not None and object_pairs_hook is not None:
-            raise TypeError("object_pairs_hook and object_hook are mutually "
-                            "exclusive")
         if not callable(ext_hook):
             raise TypeError("`ext_hook` is not callable")
 
