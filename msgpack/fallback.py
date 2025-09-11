@@ -10,7 +10,7 @@ if sys.version_info[0] == 3:
     Unicode = str
     xrange = range
     def dict_iteritems(d):
-        return d.items()
+        return d.iteritems()
 else:
     PY3 = False
     int_types = (int, long)
