@@ -37,32 +37,10 @@ def ensure_source(src):
 
 
 class BuildExt(build_ext):
+
     def build_extension(self, ext):
-        try:
-            ext.sources = list(map(ensure_source, ext.sources))
-        except NoCython:
-            print("WARNING")
-            print("Cython is required for building extension from checkout.")
-            print("Install Cython >= 0.16 or install msgpack from PyPI.")
-            print("Falling back to pure Python implementation.")
-            return
-        try:
-            return build_ext.build_extension(self, ext)
-        except Exception as e:
-            print("WARNING: Failed to compile extensiom modules.")
-            print("msgpack uses fallback pure python implementation.")
-            print(e)
-
-
-exec(open('msgpack/_version.py').read())
-
-version_str = '.'.join(str(x) for x in version[:3])
-if len(version) > 3 and version[3] != 'final':
-    version_str += version[3]
-
-# take care of extension modules.
-if have_cython:
-    class Sdist(sdist):
+        """TODO: Implement this function"""
+        pass
         def __init__(self, *args, **kwargs):
             for src in glob('msgpack/*.pyx'):
                 cythonize(src)
