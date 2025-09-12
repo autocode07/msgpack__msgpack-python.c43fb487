@@ -614,111 +614,133 @@ class Packer(object):
         self._default = default
 
     def _pack(self, obj, nest_limit=DEFAULT_RECURSE_LIMIT, isinstance=isinstance):
-        default_used = False
-        while True:
-            if nest_limit < 0:
-                raise PackValueError("recursion limit exceeded")
-            if obj is None:
-                return self._buffer.write(b"\xc0")
-            if isinstance(obj, bool):
-                if obj:
-                    return self._buffer.write(b"\xc3")
-                return self._buffer.write(b"\xc2")
-            if isinstance(obj, int_types):
-                if 0 <= obj < 0x80:
-                    return self._buffer.write(struct.pack("B", obj))
-                if -0x20 <= obj < 0:
-                    return self._buffer.write(struct.pack("b", obj))
-                if 0x80 <= obj <= 0xff:
-                    return self._buffer.write(struct.pack("BB", 0xcc, obj))
-                if -0x80 <= obj < 0:
-                    return self._buffer.write(struct.pack(">Bb", 0xd0, obj))
-                if 0xff < obj <= 0xffff:
-                    return self._buffer.write(struct.pack(">BH", 0xcd, obj))
-                if -0x8000 <= obj < -0x80:
-                    return self._buffer.write(struct.pack(">Bh", 0xd1, obj))
-                if 0xffff < obj <= 0xffffffff:
-                    return self._buffer.write(struct.pack(">BI", 0xce, obj))
-                if -0x80000000 <= obj < -0x8000:
-                    return self._buffer.write(struct.pack(">Bi", 0xd2, obj))
-                if 0xffffffff < obj <= 0xffffffffffffffff:
-                    return self._buffer.write(struct.pack(">BQ", 0xcf, obj))
-                if -0x8000000000000000 <= obj < -0x80000000:
-                    return self._buffer.write(struct.pack(">Bq", 0xd3, obj))
-                raise PackValueError("Integer value out of range")
-            if self._use_bin_type and isinstance(obj, bytes):
-                n = len(obj)
-                if n <= 0xff:
-                    self._buffer.write(struct.pack('>BB', 0xc4, n))
-                elif n <= 0xffff:
-                    self._buffer.write(struct.pack(">BH", 0xc5, n))
-                elif n <= 0xffffffff:
-                    self._buffer.write(struct.pack(">BI", 0xc6, n))
+        if nest_limit < 0:
+            raise PackValueError("Maximum recursion level reached")
+    
+        if obj is None:
+            self._buffer.write(b'\xc0')
+        elif isinstance(obj, bool):
+            if obj:
+                self._buffer.write(b'\xc3')
+            else:
+                self._buffer.write(b'\xc2')
+        elif isinstance(obj, int_types):
+            if obj >= 0:
+                if obj <= 0x7f:
+                    self._buffer.write(struct.pack('B', obj))
+                elif obj <= 0xff:
+                    self._buffer.write(struct.pack('>BB', 0xcc, obj))
+                elif obj <= 0xffff:
+                    self._buffer.write(struct.pack('>BH', 0xcd, obj))
+                elif obj <= 0xffffffff:
+                    self._buffer.write(struct.pack('>BI', 0xce, obj))
+                elif obj <= 0xffffffffffffffff:
+                    self._buffer.write(struct.pack('>BQ', 0xcf, obj))
+                else:
+                    raise PackValueError("Integer is too large")
+            else:
+                if obj >= -32:
+                    self._buffer.write(struct.pack('b', obj))
+                elif obj >= -128:
+                    self._buffer.write(struct.pack('>Bb', 0xd0, obj))
+                elif obj >= -32768:
+                    self._buffer.write(struct.pack('>Bh', 0xd1, obj))
+                elif obj >= -2147483648:
+                    self._buffer.write(struct.pack('>Bi', 0xd2, obj))
+                elif obj >= -9223372036854775808:
+                    self._buffer.write(struct.pack('>Bq', 0xd3, obj))
+                else:
+                    raise PackValueError("Integer is too small")
+        elif isinstance(obj, float):
+            if self._use_float:
+                self._buffer.write(struct.pack('>Bf', 0xca, obj))
+            else:
+                self._buffer.write(struct.pack('>Bd', 0xcb, obj))
+        elif isinstance(obj, (bytes, bytearray)):
+            if isinstance(obj, bytearray):
+                obj = bytes(obj)
+            L = len(obj)
+            if self._use_bin_type:
+                if L <= 0xff:
+                    self._buffer.write(struct.pack('>BB', 0xc4, L))
+                elif L <= 0xffff:
+                    self._buffer.write(struct.pack('>BH', 0xc5, L))
+                elif L <= 0xffffffff:
+                    self._buffer.write(struct.pack('>BI', 0xc6, L))
                 else:
                     raise PackValueError("Bytes is too large")
-                return self._buffer.write(obj)
-            if isinstance(obj, (Unicode, bytes)):
-                if isinstance(obj, Unicode):
-                    if self._encoding is None:
-                        raise TypeError(
-                            "Can't encode unicode string: "
-                            "no encoding is specified")
-                    obj = obj.encode(self._encoding, self._unicode_errors)
-                n = len(obj)
-                if n <= 0x1f:
-                    self._buffer.write(struct.pack('B', 0xa0 + n))
-                elif self._use_bin_type and n <= 0xff:
-                    self._buffer.write(struct.pack('>BB', 0xd9, n))
-                elif n <= 0xffff:
-                    self._buffer.write(struct.pack(">BH", 0xda, n))
-                elif n <= 0xffffffff:
-                    self._buffer.write(struct.pack(">BI", 0xdb, n))
-                else:
-                    raise PackValueError("String is too large")
-                return self._buffer.write(obj)
-            if isinstance(obj, float):
-                if self._use_float:
-                    return self._buffer.write(struct.pack(">Bf", 0xca, obj))
-                return self._buffer.write(struct.pack(">Bd", 0xcb, obj))
-            if isinstance(obj, ExtType):
-                code = obj.code
-                data = obj.data
-                assert isinstance(code, int)
-                assert isinstance(data, bytes)
-                L = len(data)
-                if L == 1:
-                    self._buffer.write(b'\xd4')
-                elif L == 2:
-                    self._buffer.write(b'\xd5')
-                elif L == 4:
-                    self._buffer.write(b'\xd6')
-                elif L == 8:
-                    self._buffer.write(b'\xd7')
-                elif L == 16:
-                    self._buffer.write(b'\xd8')
+            else:
+                if L <= 31:
+                    self._buffer.write(struct.pack('B', 0xa0 + L))
                 elif L <= 0xff:
-                    self._buffer.write(struct.pack(">BB", 0xc7, L))
+                    self._buffer.write(struct.pack('>BB', 0xd9, L))
                 elif L <= 0xffff:
-                    self._buffer.write(struct.pack(">BH", 0xc8, L))
+                    self._buffer.write(struct.pack('>BH', 0xda, L))
+                elif L <= 0xffffffff:
+                    self._buffer.write(struct.pack('>BI', 0xdb, L))
                 else:
-                    self._buffer.write(struct.pack(">BI", 0xc9, L))
-                self._buffer.write(struct.pack("b", code))
-                self._buffer.write(data)
-                return
-            if isinstance(obj, (list, tuple)):
-                n = len(obj)
-                self._fb_pack_array_header(n)
-                for i in xrange(n):
-                    self._pack(obj[i], nest_limit - 1)
-                return
-            if isinstance(obj, dict):
-                return self._fb_pack_map_pairs(len(obj), dict_iteritems(obj),
-                                               nest_limit - 1)
-            if not default_used and self._default is not None:
+                    raise PackValueError("Bytes is too large")
+            self._buffer.write(obj)
+        elif isinstance(obj, Unicode):
+            if isinstance(obj, str):
+                obj = obj.encode(self._encoding, self._unicode_errors)
+            L = len(obj)
+            if self._use_bin_type and L <= 0xff:
+                self._buffer.write(struct.pack('>BB', 0xd9, L))
+            elif L <= 31:
+                self._buffer.write(struct.pack('B', 0xa0 + L))
+            elif L <= 0xff:
+                self._buffer.write(struct.pack('>BB', 0xd9, L))
+            elif L <= 0xffff:
+                self._buffer.write(struct.pack('>BH', 0xda, L))
+            elif L <= 0xffffffff:
+                self._buffer.write(struct.pack('>BI', 0xdb, L))
+            else:
+                raise PackValueError("String is too large")
+            self._buffer.write(obj)
+        elif isinstance(obj, (list, tuple)):
+            n = len(obj)
+            self._fb_pack_array_header(n)
+            for v in obj:
+                self._pack(v, nest_limit - 1, isinstance)
+        elif isinstance(obj, dict):
+            n = len(obj)
+            self._fb_pack_map_header(n)
+            for k, v in dict_iteritems(obj):
+                self._pack(k, nest_limit - 1, isinstance)
+                self._pack(v, nest_limit - 1, isinstance)
+        elif isinstance(obj, ExtType):
+            self.pack_ext_type(obj.code, obj.data)
+        elif isinstance(obj, array.array) and obj.typecode == 'B':
+            obj = obj.tostring()
+            L = len(obj)
+            if self._use_bin_type:
+                if L <= 0xff:
+                    self._buffer.write(struct.pack('>BB', 0xc4, L))
+                elif L <= 0xffff:
+                    self._buffer.write(struct.pack('>BH', 0xc5, L))
+                elif L <= 0xffffffff:
+                    self._buffer.write(struct.pack('>BI', 0xc6, L))
+                else:
+                    raise PackValueError("Array is too large")
+            else:
+                if L <= 31:
+                    self._buffer.write(struct.pack('B', 0xa0 + L))
+                elif L <= 0xff:
+                    self._buffer.write(struct.pack('>BB', 0xd9, L))
+                elif L <= 0xffff:
+                    self._buffer.write(struct.pack('>BH', 0xda, L))
+                elif L <= 0xffffffff:
+                    self._buffer.write(struct.pack('>BI', 0xdb, L))
+                else:
+                    raise PackValueError("Array is too large")
+            self._buffer.write(obj)
+        else:
+            if self._default is not None:
                 obj = self._default(obj)
-                default_used = 1
-                continue
-            raise TypeError("Cannot serialize %r" % obj)
+                self._pack(obj, nest_limit - 1, isinstance)
+            else:
+                raise TypeError("Cannot serialize %r" % (obj,))
 
     def pack(self, obj):
         self._pack(obj)
