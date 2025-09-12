@@ -572,7 +572,7 @@ class Unpacker(object):
         return ret
 
 
-class Packer(object):
+class Packer():
     """
     MessagePack Packer
 
@@ -742,17 +742,6 @@ class Packer(object):
         if n >= 2**32:
             raise ValueError
         self._fb_pack_array_header(n)
-        ret = self._buffer.getvalue()
-        if self._autoreset:
-            self._buffer = StringIO()
-        elif USING_STRINGBUILDER:
-            self._buffer = StringIO(ret)
-        return ret
-
-    def pack_map_header(self, n):
-        if n >= 2**32:
-            raise ValueError
-        self._fb_pack_map_header(n)
         ret = self._buffer.getvalue()
         if self._autoreset:
             self._buffer = StringIO()
