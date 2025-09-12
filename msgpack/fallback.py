@@ -38,6 +38,7 @@ if hasattr(sys, 'pypy_version_info'):
         def write(self, s):
             self.builder.append(s)
         def getvalue(self):
+            """TODO: Implement this function"""
             return self.builder.build()
 else:
     USING_STRINGBUILDER = False
@@ -721,6 +722,7 @@ class Packer(object):
             raise TypeError("Cannot serialize %r" % obj)
 
     def pack(self, obj):
+        """TODO: Implement this function"""
         self._pack(obj)
         ret = self._buffer.getvalue()
         if self._autoreset:
