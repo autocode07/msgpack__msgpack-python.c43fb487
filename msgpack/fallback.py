@@ -750,6 +750,7 @@ class Packer(object):
         return ret
 
     def pack_map_header(self, n):
+        """TODO: Implement this function"""
         if n >= 2**32:
             raise ValueError
         self._fb_pack_map_header(n)
