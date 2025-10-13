@@ -252,8 +252,6 @@ class Unpacker(object):
     def _fb_consume(self):
         """ Gets rid of the used parts of the buffer. """
         if self._fb_buf_i:
-            for i in xrange(self._fb_buf_i):
-                self._fb_buf_n -=  len(self._fb_buffers[i])
             self._fb_buffers = self._fb_buffers[self._fb_buf_i:]
             self._fb_buf_i = 0
         if self._fb_buffers:
