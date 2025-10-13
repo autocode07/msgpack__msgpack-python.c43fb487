@@ -749,17 +749,6 @@ class Packer(object):
             self._buffer = StringIO(ret)
         return ret
 
-    def pack_map_header(self, n):
-        if n >= 2**32:
-            raise ValueError
-        self._fb_pack_map_header(n)
-        ret = self._buffer.getvalue()
-        if self._autoreset:
-            self._buffer = StringIO()
-        elif USING_STRINGBUILDER:
-            self._buffer = StringIO(ret)
-        return ret
-
     def pack_ext_type(self, typecode, data):
         if not isinstance(typecode, int):
             raise TypeError("typecode must have int type.")
