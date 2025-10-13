@@ -238,7 +238,6 @@ class Unpacker(object):
         self._fb_buffers.append(next_bytes)
 
     def _fb_sloppy_consume(self):
-        """ Gets rid of some of the used parts of the buffer. """
         if self._fb_buf_i:
             for i in xrange(self._fb_buf_i):
                 self._fb_buf_n -=  len(self._fb_buffers[i])
@@ -248,6 +247,7 @@ class Unpacker(object):
             self._fb_sloppiness = self._fb_buf_o
         else:
             self._fb_sloppiness = 0
+        """ Gets rid of some of the used parts of the buffer. """
 
     def _fb_consume(self):
         """ Gets rid of the used parts of the buffer. """
