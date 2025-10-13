@@ -790,13 +790,8 @@ class Packer(object):
         self._buffer.write(data)
 
     def _fb_pack_array_header(self, n):
-        if n <= 0x0f:
-            return self._buffer.write(struct.pack('B', 0x90 + n))
-        if n <= 0xffff:
-            return self._buffer.write(struct.pack(">BH", 0xdc, n))
-        if n <= 0xffffffff:
-            return self._buffer.write(struct.pack(">BI", 0xdd, n))
-        raise PackValueError("Array is too large")
+        """TODO: Implement this function"""
+        pass
 
     def _fb_pack_map_header(self, n):
         if n <= 0x0f:
