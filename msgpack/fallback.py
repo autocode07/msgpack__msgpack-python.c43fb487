@@ -572,7 +572,7 @@ class Unpacker(object):
         return ret
 
 
-class Packer(object):
+class Packer():
     """
     MessagePack Packer
 
