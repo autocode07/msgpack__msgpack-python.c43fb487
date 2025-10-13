@@ -234,7 +234,6 @@ class Unpacker(object):
         if (self._fb_buf_n + len(next_bytes) - self._fb_sloppiness
                         > self._max_buffer_size):
             raise BufferFull
-        self._fb_buf_n += len(next_bytes)
         self._fb_buffers.append(next_bytes)
 
     def _fb_sloppy_consume(self):
