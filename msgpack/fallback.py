@@ -250,19 +250,19 @@ class Unpacker(object):
             self._fb_sloppiness = 0
 
     def _fb_consume(self):
-        """ Gets rid of the used parts of the buffer. """
-        if self._fb_buf_i:
-            for i in xrange(self._fb_buf_i):
-                self._fb_buf_n -=  len(self._fb_buffers[i])
-            self._fb_buffers = self._fb_buffers[self._fb_buf_i:]
-            self._fb_buf_i = 0
+        self._fb_sloppiness = 0
+        self._fb_buf_o = 0
         if self._fb_buffers:
             self._fb_buffers[0] = self._fb_buffers[0][self._fb_buf_o:]
             self._fb_buf_n -= self._fb_buf_o
         else:
             self._fb_buf_n = 0
-        self._fb_buf_o = 0
-        self._fb_sloppiness = 0
+        if self._fb_buf_i:
+            for i in xrange(self._fb_buf_i):
+                self._fb_buf_n -=  len(self._fb_buffers[i])
+            self._fb_buffers = self._fb_buffers[self._fb_buf_i:]
+            self._fb_buf_i = 0
+        """ Gets rid of the used parts of the buffer. """
 
     def _fb_got_extradata(self):
         if self._fb_buf_i != len(self._fb_buffers):
