@@ -92,10 +92,6 @@ def unpackb(packed, **kwargs):
     """
     unpacker = Unpacker(None, **kwargs)
     unpacker.feed(packed)
-    try:
-        ret = unpacker._fb_unpack()
-    except OutOfData:
-        raise UnpackValueError("Data is not enough.")
     if unpacker._fb_got_extradata():
         raise ExtraData(ret, unpacker._fb_get_extradata())
     return ret
