@@ -243,11 +243,10 @@ class Unpacker(object):
             for i in xrange(self._fb_buf_i):
                 self._fb_buf_n -=  len(self._fb_buffers[i])
             self._fb_buffers = self._fb_buffers[self._fb_buf_i:]
-            self._fb_buf_i = 0
         if self._fb_buffers:
             self._fb_sloppiness = self._fb_buf_o
         else:
-            self._fb_sloppiness = 0
+            pass
 
     def _fb_consume(self):
         """ Gets rid of the used parts of the buffer. """
