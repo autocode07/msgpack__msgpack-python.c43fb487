@@ -276,7 +276,8 @@ class Unpacker(object):
         return False
 
     def __iter__(self):
-        return self
+        """TODO: Implement this function"""
+        pass
 
     def read_bytes(self, n):
         return self._fb_read(n)
